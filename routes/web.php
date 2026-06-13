@@ -8,6 +8,9 @@ use App\Modules\Settings\Controllers\WorkspaceController;
 use App\Modules\Settings\Controllers\RoleController;
 use App\Modules\Settings\Controllers\AuditLogController;
 use App\Modules\Settings\Controllers\CustomFieldController;
+use App\Modules\Contacts\Controllers\ContactController;
+use App\Modules\Contacts\Controllers\CompanyController;
+use App\Modules\Contacts\Controllers\NoteController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -46,7 +49,7 @@ Route::middleware('guest')->group(function () {
 // AUTHENTICATED ROUTES
 // ==========================================
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
 
     // Logout
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -57,18 +60,43 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     // ------------------------------------------
-    // CONTACTS (Module 1) — Placeholder
+    // CONTACTS (Module 1)
     // ------------------------------------------
-    Route::get('/contacts', function () {
-        return Inertia::render('Contacts/Index');
-    })->name('contacts.index');
+    Route::get('/contacts/export', [ContactController::class, 'export'])->name('contacts.export');
+    Route::post('/contacts/import-upload', [ContactController::class, 'importUpload'])->name('contacts.import-upload');
+    Route::get('/contacts/import-map', [ContactController::class, 'importMapPage'])->name('contacts.import-map');
+    Route::post('/contacts/import', [ContactController::class, 'import'])->name('contacts.import');
+
+    Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
+    Route::get('/contacts/create', [ContactController::class, 'create'])->name('contacts.create');
+    Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
+    Route::get('/contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
+    Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+    Route::patch('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
+    Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 
     // ------------------------------------------
-    // COMPANIES (Module 1) — Placeholder
+    // COMPANIES (Module 1)
     // ------------------------------------------
-    Route::get('/companies', function () {
-        return Inertia::render('Companies/Index');
-    })->name('companies.index');
+    Route::get('/companies/export', [CompanyController::class, 'export'])->name('companies.export');
+    Route::post('/companies/import-upload', [CompanyController::class, 'importUpload'])->name('companies.import-upload');
+    Route::get('/companies/import-map', [CompanyController::class, 'importMapPage'])->name('companies.import-map');
+    Route::post('/companies/import', [CompanyController::class, 'import'])->name('companies.import');
+
+    Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
+    Route::get('/companies/create', [CompanyController::class, 'create'])->name('companies.create');
+    Route::post('/companies', [CompanyController::class, 'store'])->name('companies.store');
+    Route::get('/companies/{company}', [CompanyController::class, 'show'])->name('companies.show');
+    Route::get('/companies/{company}/edit', [CompanyController::class, 'edit'])->name('companies.edit');
+    Route::patch('/companies/{company}', [CompanyController::class, 'update'])->name('companies.update');
+    Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+
+    // ------------------------------------------
+    // NOTES (Polymorphic Notes CRUD)
+    // ------------------------------------------
+    Route::post('/notes', [NoteController::class, 'store'])->name('notes.store');
+    Route::patch('/notes/{note}/toggle-pin', [NoteController::class, 'togglePin'])->name('notes.toggle-pin');
+    Route::delete('/notes/{note}', [NoteController::class, 'destroy'])->name('notes.destroy');
 
     // ------------------------------------------
     // PIPELINE (Module 2) — Placeholder

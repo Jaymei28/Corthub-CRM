@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Traits\BelongsToTenant;
 use App\Traits\HasCustomFields;
+use App\Traits\LogsActivity;
+use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model
 {
-    use HasFactory, HasUuids, BelongsToTenant, HasCustomFields, SoftDeletes;
+    use HasFactory, HasUuids, BelongsToTenant, HasCustomFields, LogsActivity, Searchable, SoftDeletes;
 
     protected $fillable = [
         'tenant_id',

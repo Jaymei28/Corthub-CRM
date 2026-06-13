@@ -20,9 +20,9 @@ class ResolveTenant
     {
         $subdomain = $this->extractSubdomain($request);
 
-        // Skip tenant resolution for the main app domain (signup/marketing)
+        // If no subdomain (e.g. localhost in dev), try to resolve from authenticated user
         if (!$subdomain || $subdomain === 'app' || $subdomain === 'www') {
-            return $next($request);
+            return $this->resolveFromAuthenticatedUser($request, $next);
         }
 
         // Resolve tenant from subdomain (with Redis cache)
@@ -36,6 +36,39 @@ class ResolveTenant
             abort(403, 'This workspace has been deactivated.');
         }
 
+        $this->bindTenant($tenant);
+
+        return $next($request);
+    }
+
+    /**
+     * When no subdomain is detected (local dev / direct IP access),
+     * fall back to the authenticated user's tenant.
+     */
+    protected function resolveFromAuthenticatedUser(Request $request, Closure $next): Response
+    {
+        $user = $request->user();
+
+        if ($user && $user->tenant_id) {
+            $tenant = Cache::remember(
+                "tenant:id:{$user->tenant_id}",
+                now()->addMinutes(5),
+                fn () => Tenant::find($user->tenant_id)
+            );
+
+            if ($tenant && $tenant->is_active) {
+                $this->bindTenant($tenant);
+            }
+        }
+
+        return $next($request);
+    }
+
+    /**
+     * Bind a tenant to the service container and share with Inertia.
+     */
+    protected function bindTenant(Tenant $tenant): void
+    {
         // Bind the tenant to the service container
         app()->instance('current.tenant', $tenant);
 
@@ -48,8 +81,6 @@ class ResolveTenant
             'plan' => $tenant->plan,
             'settings' => $tenant->settings,
         ]);
-
-        return $next($request);
     }
 
     /**
