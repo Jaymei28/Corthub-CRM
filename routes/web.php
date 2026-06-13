@@ -7,6 +7,7 @@ use App\Modules\Settings\Controllers\UserManagementController;
 use App\Modules\Settings\Controllers\WorkspaceController;
 use App\Modules\Settings\Controllers\RoleController;
 use App\Modules\Settings\Controllers\AuditLogController;
+use App\Modules\Settings\Controllers\CustomFieldController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -160,5 +161,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/audit-log', [AuditLogController::class, 'index'])
             ->middleware('can:audit.view')
             ->name('audit-log');
+
+        // Custom Fields
+        Route::get('/custom-fields', [CustomFieldController::class, 'index'])->name('custom-fields.index');
+        Route::post('/custom-fields', [CustomFieldController::class, 'store'])->name('custom-fields.store');
+        Route::patch('/custom-fields/reorder', [CustomFieldController::class, 'reorder'])->name('custom-fields.reorder');
+        Route::patch('/custom-fields/{customField}', [CustomFieldController::class, 'update'])->name('custom-fields.update');
+        Route::delete('/custom-fields/{customField}', [CustomFieldController::class, 'destroy'])->name('custom-fields.destroy');
     });
 });
